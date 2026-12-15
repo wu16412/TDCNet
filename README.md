@@ -1,13 +1,49 @@
 # TGCNet
 
-**TGCNet** (*Texture-Guided Conditional Network*): a minimum runnable pipeline for tuberculosis (TB) chest X-ray classification.
+**Paper:** *TGCNet: Texture-Guided Diffusion Classification of Tuberculosis in Chest Radiographs With Lung-Guided Inputs*  
+Yunping Zheng, Xingqi Wu, and Mudar Sarem  
+*(manuscript targeting IEEE Transactions on Medical Imaging)*
 
-The method keeps a LaDiNE-style nested diffusion ensemble and adds:
+**TGCNet** (*Texture-Guided Conditional Network*) is the minimum runnable code for the method above: a nested diffusion ensemble for tuberculosis (TB) chest X-ray classification with a lung-guided crop, a TransNeXt visual pathway, a NAM-light WLD-144 texture pathway, and a frozen one-sided (upward) fusion rule.
 
-1. a **TransNeXt** visual backbone with hierarchical Mapping guides;
-2. a **lung-guided crop** input (HER-Seg lung box);
-3. a sixth **texture** Conditional Diffusion Model (CDM) guided by NAM-light **WLD-144**;
-4. a frozen **one-sided (upward) correction** fusion rule: texture is the base decision; the visual ensemble may correct Normal→TB only (`visual_mass=0.5`).
+<p align="center">
+  <img src="docs/figures/overview.svg" alt="TGCNet pipeline overview" width="920"/>
+</p>
+
+<p align="center"><em>Figure 1. TGCNet overview: lung-guided crop → five visual CDMs + one texture CDM → upward-conflict fusion.</em></p>
+
+## Highlights
+
+| Item | Setting |
+|------|---------|
+| Input | HER-Seg lung-box crop (\(\tau=0.5\)) |
+| Visual members | TransNeXt hierarchical guides → CDMs `vis0`–`vis4` |
+| Texture member | NAM-light WLD-144 → TextureClassifier → Texture CDM |
+| Fusion (default) | **upward_conflict**, `visual_mass=0.5` (texture base; visual may only lift Normal→TB) |
+| Protocol | train seed `4444`, MC=`20`, \(T_{\mathrm{cal}}=0.1737\), test batch `70` |
+
+### Reported test metrics (TB Chest X-ray Database)
+
+| Method | Acc. | Sens. | Spec. | BAcc |
+|--------|-----:|------:|------:|-----:|
+| **TGCNet** (paper) | **99.17%** | **98.57%** | **99.29%** | **98.93%** |
+
+> Numbers follow the frozen texture-anchored protocol in the manuscript. Equal-vote six-route aggregation is retained only as a contrast tool in this repo.
+
+## Method sketch
+
+```mermaid
+flowchart LR
+  CXR[CXR] --> Crop[Lung-guided crop]
+  Crop --> TN[TransNeXt + Mapping]
+  Crop --> WLD[NAM-light WLD-144]
+  TN --> V[CDM vis0–vis4]
+  WLD --> TexClf[TextureClassifier]
+  TexClf --> T[Texture CDM]
+  V --> Fuse[Upward-conflict fusion]
+  T --> Fuse
+  Fuse --> Y[Prediction]
+```
 
 This repository contains **only the main training / testing / fusion pipeline**. Probe, control, evidence-chain, and five-fold CV orchestration are not included.
 
@@ -18,8 +54,6 @@ This repository contains **only the main training / testing / fusion pipeline**.
 3. **Visual CDMs** (`diffusion/`) — five CARD-style routes (`mlp_idx` 0–4).
 4. **Texture CDM** (optional sixth route) — route 3 guided by a frozen `TextureClassifier` on NAM WLD-144.
 
-Official evaluation protocol (do not change): `testing.batch_size=70`, Monte-Carlo trials `mc_trials=20`, train seed `4444`, probability temperature \(T=0.1737\).
-
 ## Layout
 
 ```
@@ -28,6 +62,7 @@ mapping/inspect_layer/   probability conversion + six-route fusion
 diffusion/               CDM train / test, configs, launchers
 NAM-CXR-light/           NAMLab Linux sources (WLD-144 extractor)
 docs/protocol.md         locked hyperparameters
+docs/figures/            overview figure for this README
 data/                    put ImageFolder splits here (not shipped)
 ```
 
@@ -62,7 +97,7 @@ chmod +x env.sh diffusion/training_scripts/*.sh
 source env.sh
 ```
 
-## Phase 1 — visual IRA (full image)
+## Phase 1 — visual pathway (full image)
 
 ```bash
 source env.sh
@@ -129,6 +164,20 @@ $PYTHON mapping/inspect_layer/six_route_residual_fusion.py evaluate \
 Equal-vote six-route aggregation (legacy contrast) is available via `mapping/inspect_layer/aggregate_six_official_ece.py`.
 
 Probability conversion for CDM responses is `softmax(-(y0-1)^2 / 0.1737)` in float64 (`ira_calibration.py`).
+
+## Citation
+
+If you use this code, please cite the manuscript (bibtex will be updated upon acceptance):
+
+```bibtex
+@article{zheng2026tgcnet,
+  title   = {TGCNet: Texture-Guided Diffusion Classification of Tuberculosis in Chest Radiographs With Lung-Guided Inputs},
+  author  = {Zheng, Yunping and Wu, Xingqi and Sarem, Mudar},
+  journal = {IEEE Transactions on Medical Imaging},
+  year    = {2026},
+  note    = {manuscript}
+}
+```
 
 ## Third-party code
 
