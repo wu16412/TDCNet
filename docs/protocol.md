@@ -1,4 +1,4 @@
-# TGCNet protocol (locked)
+# TDCNet protocol (locked)
 
 Do not change these values for official runs.
 
@@ -72,4 +72,4 @@ Frozen `TextureClassifier` (WLD-144 → MLP 256-128) as guide at `mlp_idx=3`, `f
 | freeze | develop / freeze on validation only; evaluate frozen JSON on test |
 | script | `mapping/inspect_layer/six_route_residual_fusion.py` |
 
-Equal-vote aggregation remains available for contrast (`aggregate_six_official_ece.py`) but is **not** the TGCNet default decision rule.
+Equal-vote aggregation remains available for contrast (`aggregate_six_official_ece.py`) but is **not** the TDCNet default decision rule.

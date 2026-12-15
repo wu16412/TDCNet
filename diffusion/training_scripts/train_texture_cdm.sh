@@ -3,24 +3,24 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-TGCNET="${TGCNET:-$ROOT}"; IRTCN="${IRTCN:-$TGCNET}"
-if [ -f "$TGCNET/env.sh" ]; then
+TDCNET="${TDCNET:-$ROOT}"; IRTCN="${IRTCN:-$TDCNET}"
+if [ -f "$TDCNET/env.sh" ]; then
   # shellcheck source=/dev/null
-  source "$TGCNET/env.sh"
+  source "$TDCNET/env.sh"
 fi
 
 PYTHON="${PYTHON:-python}"
-CROP_DIR="${CROP_DIR:-$TGCNET/data/TB_Chest_Radiography_Database_HERSEG_CROP}"
+CROP_DIR="${CROP_DIR:-$TDCNET/data/TB_Chest_Radiography_Database_HERSEG_CROP}"
 SEED="${SEED:-4444}"
 TEXTURE_DEVICE="${TEXTURE_DEVICE:-0}"
 CONFIG="${CONFIG:-configs/chest_x_ray_herseg_texture.yml}"
-EXP_DIR="${EXP_DIR:-$TGCNET/diffusion/results_herseg_texture_only_mlp3}"
+EXP_DIR="${EXP_DIR:-$TDCNET/diffusion/results_herseg_texture_only_mlp3}"
 DATAROOT="${DATAROOT:-$CROP_DIR}"
-AUX="${AUX:-$TGCNET/mapping/models/ChestXRay_transnext_herseg_crop}"
-export NAM_FEATURE_DIR="${NAM_FEATURE_DIR:-$TGCNET/mapping/features/nam_cxr_light_wld144}"
-export TEXTURE_CKPT="${TEXTURE_CKPT:-$TGCNET/mapping/models/texture/seed_${SEED}/best.pth}"
+AUX="${AUX:-$TDCNET/mapping/models/ChestXRay_transnext_herseg_crop}"
+export NAM_FEATURE_DIR="${NAM_FEATURE_DIR:-$TDCNET/mapping/features/nam_cxr_light_wld144}"
+export TEXTURE_CKPT="${TEXTURE_CKPT:-$TDCNET/mapping/models/texture/seed_${SEED}/best.pth}"
 
-cd "$TGCNET/diffusion"
+cd "$TDCNET/diffusion"
 
 test -f "$TEXTURE_CKPT" || { echo "missing TEXTURE_CKPT=$TEXTURE_CKPT"; exit 1; }
 test -d "$NAM_FEATURE_DIR" || { echo "missing NAM_FEATURE_DIR=$NAM_FEATURE_DIR"; exit 1; }

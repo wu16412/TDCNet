@@ -2,16 +2,16 @@
 # Phase1 visual IRA — TransNeXt / ViT / Swin
 # Hyperparameters follow docs/protocol.md.
 #
-#   source $TGCNET/env.sh
-#   BACKBONE=vit STAGE=all bash $TGCNET/diffusion/training_scripts/train_phase1_backbone.sh
+#   source $TDCNET/env.sh
+#   BACKBONE=vit STAGE=all bash $TDCNET/diffusion/training_scripts/train_phase1_backbone.sh
 #
 # STAGE: backbone | mapping | diffusion | all
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
-TGCNET="${TGCNET:-$ROOT}"; IRTCN="${IRTCN:-$TGCNET}"
-DATA_DIR="${DATA_DIR:-$TGCNET/data/TB_Chest_Radiography_Database}"
+TDCNET="${TDCNET:-$ROOT}"; IRTCN="${IRTCN:-$TDCNET}"
+DATA_DIR="${DATA_DIR:-$TDCNET/data/TB_Chest_Radiography_Database}"
 PYTHON="${PYTHON:-python}"
 BACKBONE="${BACKBONE:-transnext}"   # transnext | vit | swin
 STAGE="${STAGE:-all}"
@@ -39,9 +39,9 @@ case "$BACKBONE" in
     MODEL_TYPE=transnext
     BACKBONE_TYPE=transnext
     SAVE_NAME=transnext_tiny_224
-    AUX_DIR="$TGCNET/mapping/models/ChestXRay_transnext"
+    AUX_DIR="$TDCNET/mapping/models/ChestXRay_transnext"
     CONFIG=chest_x_ray_transnext.yml
-    EXP_DIR="$TGCNET/diffusion/results_eval_transnext_chest_x_ray"
+    EXP_DIR="$TDCNET/diffusion/results_eval_transnext_chest_x_ray"
     TASK=chest_x_ray_transnext
     MN_MAX=3
     ;;
@@ -49,9 +49,9 @@ case "$BACKBONE" in
     MODEL_TYPE=vit
     BACKBONE_TYPE=vit
     SAVE_NAME=vit_base_patch16_224
-    AUX_DIR="$TGCNET/mapping/models/ChestXRay_vit"
+    AUX_DIR="$TDCNET/mapping/models/ChestXRay_vit"
     CONFIG=chest_x_ray_vit.yml
-    EXP_DIR="$TGCNET/diffusion/results_eval_vit_chest_x_ray"
+    EXP_DIR="$TDCNET/diffusion/results_eval_vit_chest_x_ray"
     TASK=chest_x_ray_vit
     MN_MAX=4
     ;;
@@ -59,9 +59,9 @@ case "$BACKBONE" in
     MODEL_TYPE=swin
     BACKBONE_TYPE=swin
     SAVE_NAME=swin_tiny_patch4_window7_224
-    AUX_DIR="$TGCNET/mapping/models/ChestXRay_swin"
+    AUX_DIR="$TDCNET/mapping/models/ChestXRay_swin"
     CONFIG=chest_x_ray.yml
-    EXP_DIR="$TGCNET/diffusion/results_eval_swin_chest_x_ray"
+    EXP_DIR="$TDCNET/diffusion/results_eval_swin_chest_x_ray"
     TASK=chest_x_ray
     MN_MAX=3
     ;;
@@ -73,22 +73,22 @@ esac
 
 BACKBONE_CKPT="$AUX_DIR/${SAVE_NAME}_${DATASET}.pth"
 MLP_DIR="$AUX_DIR/MLPs"
-LOG_DIR="$TGCNET/diffusion/logs_phase1_${BACKBONE}"
+LOG_DIR="$TDCNET/diffusion/logs_phase1_${BACKBONE}"
 
 # PHASE1_DATA=crop：独立目录，不覆盖 full 权重
 PHASE1_DATA="${PHASE1_DATA:-full}"   # full | crop
-CROP_DIR="${CROP_DIR:-$TGCNET/data/TB_Chest_Radiography_Database_HERSEG_CROP}"
+CROP_DIR="${CROP_DIR:-$TDCNET/data/TB_Chest_Radiography_Database_HERSEG_CROP}"
 if [ "$PHASE1_DATA" = "crop" ]; then
   if [ "$BACKBONE" != "transnext" ]; then
     echo "PHASE1_DATA=crop 目前仅支持 BACKBONE=transnext" >&2
     exit 1
   fi
   DATA_DIR="$CROP_DIR"
-  AUX_DIR="$TGCNET/mapping/models/ChestXRay_transnext_herseg_crop"
+  AUX_DIR="$TDCNET/mapping/models/ChestXRay_transnext_herseg_crop"
   CONFIG=chest_x_ray_transnext_herseg_crop.yml
-  EXP_DIR="$TGCNET/diffusion/results_eval_transnext_herseg_crop"
+  EXP_DIR="$TDCNET/diffusion/results_eval_transnext_herseg_crop"
   TASK=chest_x_ray_transnext_herseg_crop
-  LOG_DIR="$TGCNET/diffusion/logs_phase1_transnext_crop"
+  LOG_DIR="$TDCNET/diffusion/logs_phase1_transnext_crop"
   BACKBONE_CKPT="$AUX_DIR/${SAVE_NAME}_${DATASET}.pth"
   MLP_DIR="$AUX_DIR/MLPs"
 fi
@@ -96,7 +96,7 @@ fi
 mkdir -p "$AUX_DIR" "$MLP_DIR" "$LOG_DIR" "$EXP_DIR"
 
 echo "========================================"
-echo "TGCNet Phase1 A1"
+echo "TDCNet Phase1 A1"
 echo "BACKBONE : $BACKBONE"
 echo "PHASE1   : $PHASE1_DATA"
 echo "STAGE    : $STAGE"
@@ -107,7 +107,7 @@ echo "AUX_DIR  : $AUX_DIR"
 echo "========================================"
 
 run_backbone() {
-  cd "$TGCNET/mapping"
+  cd "$TDCNET/mapping"
   # TransNeXt __init__ 里相对位置表写死 device='cuda'（=物理 GPU0）；
   # 必须用 CUDA_VISIBLE_DEVICES 隔离，再 --device 0
   echo "Backbone on physical GPU $BACKBONE_DEVICE (visible as cuda:0)"
@@ -174,7 +174,7 @@ run_gpu_pool() {
 }
 
 run_mapping() {
-  cd "$TGCNET/mapping"
+  cd "$TDCNET/mapping"
   POOL_GPUS="$MAPPING_GPUS"
 
   pool_launch_one() {
@@ -218,7 +218,7 @@ run_mapping() {
 }
 
 run_diffusion() {
-  cd "$TGCNET/diffusion"
+  cd "$TDCNET/diffusion"
   POOL_GPUS="$DIFFUSION_GPUS"
   local n_routes=5
   # 缓解长时间训练显存碎片导致的 Adam step OOM（不改 batch/协议）
@@ -288,4 +288,4 @@ case "$STAGE" in
     ;;
 esac
 
-echo "TGCNet Phase1 STAGE=$STAGE BACKBONE=$BACKBONE finished: $(date)"
+echo "TDCNet Phase1 STAGE=$STAGE BACKBONE=$BACKBONE finished: $(date)"

@@ -1,16 +1,16 @@
-# TGCNet
+# TDCNet
 
-**Paper:** *TGCNet: Texture-Guided Diffusion Classification of Tuberculosis in Chest Radiographs With Lung-Guided Inputs*  
+**Paper:** *TDCNet: Texture-Guided Diffusion Classification of Tuberculosis in Chest Radiographs With Lung-Guided Inputs*  
 Yunping Zheng, Xingqi Wu, and Mudar Sarem  
 *(manuscript targeting IEEE Transactions on Medical Imaging)*
 
-**TGCNet** (*Texture-Guided Conditional Network*) is the minimum runnable code for the method above: a nested diffusion ensemble for tuberculosis (TB) chest X-ray classification with a lung-guided crop, a TransNeXt visual pathway, a NAM-light WLD-144 texture pathway, and a frozen one-sided (upward) fusion rule.
+**TDCNet** (*Texture-Guided Conditional Network*) is the minimum runnable code for the method above: a nested diffusion ensemble for tuberculosis (TB) chest X-ray classification with a lung-guided crop, a TransNeXt visual pathway, a NAM-light WLD-144 texture pathway, and a frozen one-sided (upward) fusion rule.
 
 <p align="center">
-  <img src="docs/figures/overview.svg" alt="TGCNet pipeline overview" width="920"/>
+  <img src="docs/figures/overview.svg" alt="TDCNet pipeline overview" width="920"/>
 </p>
 
-<p align="center"><em>Figure 1. TGCNet overview: lung-guided crop → five visual CDMs + one texture CDM → upward-conflict fusion.</em></p>
+<p align="center"><em>Figure 1. TDCNet overview: lung-guided crop → five visual CDMs + one texture CDM → upward-conflict fusion.</em></p>
 
 ## Highlights
 
@@ -26,7 +26,7 @@ Yunping Zheng, Xingqi Wu, and Mudar Sarem
 
 | Method | Acc. | Sens. | Spec. | BAcc |
 |--------|-----:|------:|------:|-----:|
-| **TGCNet** (paper) | **99.17%** | **98.57%** | **99.29%** | **98.93%** |
+| **TDCNet** (paper) | **99.17%** | **98.57%** | **99.29%** | **98.93%** |
 
 > Numbers follow the frozen texture-anchored protocol in the manuscript. Equal-vote six-route aggregation is retained only as a contrast tool in this repo.
 
@@ -102,20 +102,20 @@ source env.sh
 ```bash
 source env.sh
 # TransNeXt full (backbone → mapping → 5 CDMs)
-bash $TGCNET/diffusion/training_scripts/run_transnext_full.sh
+bash $TDCNET/diffusion/training_scripts/run_transnext_full.sh
 # or ViT
-bash $TGCNET/diffusion/training_scripts/run_vit_full.sh
+bash $TDCNET/diffusion/training_scripts/run_vit_full.sh
 
 # write trained_diffusion_ckpt_path into the yml, then test
-STAGE=integrate bash $TGCNET/diffusion/training_scripts/run_transnext_full.sh
+STAGE=integrate bash $TDCNET/diffusion/training_scripts/run_transnext_full.sh
 BACKBONE=transnext DEVICE=0 TEST_SEED=42 \
-  bash $TGCNET/diffusion/training_scripts/test_phase1_backbone.sh
+  bash $TDCNET/diffusion/training_scripts/test_phase1_backbone.sh
 ```
 
 Crop arm (TransNeXt + HER-Seg crop, separate weight dirs):
 
 ```bash
-bash $TGCNET/diffusion/training_scripts/run_transnext_crop.sh
+bash $TDCNET/diffusion/training_scripts/run_transnext_crop.sh
 ```
 
 GPU pools: `BACKBONE_DEVICE`, `MAPPING_GPUS`, `DIFFUSION_GPUS`. Each CDM occupies ~10 GB.
@@ -129,8 +129,8 @@ GPU pools: `BACKBONE_DEVICE`, `MAPPING_GPUS`, `DIFFUSION_GPUS`. Each CDM occupie
 
 ```bash
 $PYTHON mapping/train_texture.py \
-  --feature-dir $TGCNET/mapping/features/nam_cxr_light_wld144 \
-  --output $TGCNET/mapping/models/texture/seed_4444/best.pth \
+  --feature-dir $TDCNET/mapping/features/nam_cxr_light_wld144 \
+  --output $TDCNET/mapping/models/texture/seed_4444/best.pth \
   --seed 4444
 ```
 
@@ -138,12 +138,12 @@ $PYTHON mapping/train_texture.py \
 
 ```bash
 source env.sh
-bash $TGCNET/diffusion/training_scripts/train_texture_cdm.sh
+bash $TDCNET/diffusion/training_scripts/train_texture_cdm.sh
 ```
 
 `NAM_FEATURE_DIR` and `TEXTURE_CKPT` override config paths.
 
-## Six-route fusion (TGCNet default)
+## Six-route fusion (TDCNet default)
 
 After saving per-route NPZ packs (`{valid,test}_{vis0..vis4,texture}_mc20.npz` with `keys/y/pred_mc/p_off`):
 
@@ -170,8 +170,8 @@ Probability conversion for CDM responses is `softmax(-(y0-1)^2 / 0.1737)` in flo
 If you use this code, please cite the manuscript (bibtex will be updated upon acceptance):
 
 ```bibtex
-@article{zheng2026tgcnet,
-  title   = {TGCNet: Texture-Guided Diffusion Classification of Tuberculosis in Chest Radiographs With Lung-Guided Inputs},
+@article{zheng2026tdcnet,
+  title   = {TDCNet: Texture-Guided Diffusion Classification of Tuberculosis in Chest Radiographs With Lung-Guided Inputs},
   author  = {Zheng, Yunping and Wu, Xingqi and Sarem, Mudar},
   journal = {IEEE Transactions on Medical Imaging},
   year    = {2026},

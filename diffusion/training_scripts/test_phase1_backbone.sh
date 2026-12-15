@@ -2,16 +2,16 @@
 # Phase1 official test (testing.batch_size=70, mc_trials=20)
 # mc_trials=20 写死在 classification_train_separately.test_atk
 # 用法：
-#   source $TGCNET/env.sh
+#   source $TDCNET/env.sh
 #   BACKBONE=vit DEVICE=0 TEST_SEED=42 bash test_phase1_backbone.sh
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
-TGCNET="${TGCNET:-$ROOT}"; IRTCN="${IRTCN:-$TGCNET}"
-if [ -f "$TGCNET/env.sh" ]; then
+TDCNET="${TDCNET:-$ROOT}"; IRTCN="${IRTCN:-$TDCNET}"
+if [ -f "$TDCNET/env.sh" ]; then
   # shellcheck source=/dev/null
-  source "$TGCNET/env.sh"
+  source "$TDCNET/env.sh"
 fi
 PYTHON="${PYTHON:-python}"
 BACKBONE="${BACKBONE:-vit}"
@@ -22,19 +22,19 @@ N_THREADS="${N_THREADS:-8}"
 case "$BACKBONE" in
   transnext)
     CONFIG="${CONFIG:-chest_x_ray_transnext.yml}"
-    EXP_DIR="${EXP_DIR:-$TGCNET/diffusion/results_eval_transnext_chest_x_ray}"
+    EXP_DIR="${EXP_DIR:-$TDCNET/diffusion/results_eval_transnext_chest_x_ray}"
     TASK="${TASK:-chest_x_ray_transnext}"
     DOC="${DOC:-${TASK}_clean}"
     ;;
   vit)
     CONFIG="${CONFIG:-chest_x_ray_vit.yml}"
-    EXP_DIR="${EXP_DIR:-$TGCNET/diffusion/results_eval_vit_chest_x_ray}"
+    EXP_DIR="${EXP_DIR:-$TDCNET/diffusion/results_eval_vit_chest_x_ray}"
     TASK="${TASK:-chest_x_ray_vit}"
     DOC="${DOC:-${TASK}_clean}"
     ;;
   swin)
     CONFIG="${CONFIG:-chest_x_ray.yml}"
-    EXP_DIR="${EXP_DIR:-$TGCNET/diffusion/results_eval_swin_chest_x_ray}"
+    EXP_DIR="${EXP_DIR:-$TDCNET/diffusion/results_eval_swin_chest_x_ray}"
     TASK="${TASK:-chest_x_ray}"
     DOC="${DOC:-${TASK}_clean}"
     ;;
@@ -59,7 +59,7 @@ else
   echo "No TEST_SEED set; main.py will pick random seed in [0, 10000]"
 fi
 
-cd "$TGCNET/diffusion"
+cd "$TDCNET/diffusion"
 env -u PYTHONPATH -u LD_LIBRARY_PATH "$PYTHON" main.py --test \
   --config "$CONFIG_PATH" \
   --exp "${EXP_DIR}/${TASK}" \
