@@ -1,22 +1,22 @@
 #!/bin/bash
 # TransNeXt + HER-Seg crop pipeline (separate weight dirs from full)
 # Usage:
-#   source $IRTCN/env.sh
+#   source $TGCNET/env.sh
 #   BACKBONE_DEVICE=0 MAPPING_GPUS="1 2 3 4" DIFFUSION_GPUS="1 2 3 4" \
-#     bash $IRTCN/diffusion/training_scripts/run_transnext_crop.sh
+#     bash $TGCNET/diffusion/training_scripts/run_transnext_crop.sh
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
-IRTCN="${IRTCN:-$ROOT}"
+TGCNET="${TGCNET:-$ROOT}"; IRTCN="${IRTCN:-$TGCNET}"
 # shellcheck disable=SC1091
-if [ -f "$IRTCN/env.sh" ]; then
+if [ -f "$TGCNET/env.sh" ]; then
   # shellcheck source=/dev/null
-  source "$IRTCN/env.sh"
+  source "$TGCNET/env.sh"
 fi
 
 PYTHON="${PYTHON:-python}"
-CROP_DIR="${CROP_DIR:-$IRTCN/data/TB_Chest_Radiography_Database_HERSEG_CROP}"
+CROP_DIR="${CROP_DIR:-$TGCNET/data/TB_Chest_Radiography_Database_HERSEG_CROP}"
 # Force crop even if env.sh set DATA_DIR to the full-image folder.
 DATA_DIR="$CROP_DIR"
 SEED="${SEED:-4444}"
@@ -32,11 +32,11 @@ DEVICE="${DEVICE:-0}"
 TEST_SEED="${TEST_SEED:-42}"
 RESUME="${RESUME:-0}"
 
-echo "===== IRTCN TransNeXt HERSEG crop ====="
+echo "===== TGCNet TransNeXt HERSEG crop ====="
 echo "STAGE=$STAGE IRTCN=$IRTCN DATA=$DATA_DIR RESUME=$RESUME"
 echo "script=$SCRIPT_DIR/run_transnext_crop.sh"
 test -f "$SCRIPT_DIR/train_phase1_backbone.sh" || { echo "missing train_phase1_backbone.sh"; exit 1; }
-test -f "$IRTCN/diffusion/configs/chest_x_ray_transnext_herseg_crop.yml" || {
+test -f "$TGCNET/diffusion/configs/chest_x_ray_transnext_herseg_crop.yml" || {
   echo "missing configs/chest_x_ray_transnext_herseg_crop.yml"; exit 1;
 }
 test -x "$PYTHON" || test -f "$PYTHON" || { echo "PYTHON missing: $PYTHON"; exit 1; }
@@ -101,8 +101,8 @@ PY
 run_test() {
   IRTCN="$IRTCN" PYTHON="$PYTHON" BACKBONE=transnext DEVICE="$DEVICE" TEST_SEED="$TEST_SEED" \
     PREPROCESS="$PREPROCESS" \
-    CONFIG="$IRTCN/diffusion/configs/chest_x_ray_transnext_herseg_crop.yml" \
-    EXP_DIR="$IRTCN/diffusion/results_eval_transnext_herseg_crop" \
+    CONFIG="$TGCNET/diffusion/configs/chest_x_ray_transnext_herseg_crop.yml" \
+    EXP_DIR="$TGCNET/diffusion/results_eval_transnext_herseg_crop" \
     TASK=chest_x_ray_transnext_herseg_crop \
     DOC=chest_x_ray_transnext_herseg_crop_clean \
     DATA_DIR="$DATA_DIR" \

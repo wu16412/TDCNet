@@ -1,21 +1,21 @@
 #!/bin/bash
 # TransNeXt + full-image pipeline (backbone → mapping → diffusion → integrate)
-#   source $IRTCN/env.sh
+#   source $TGCNET/env.sh
 #   BACKBONE_DEVICE=0 MAPPING_GPUS="0 1 2 3" DIFFUSION_GPUS="0 1 2 3" \
-#     bash $IRTCN/diffusion/training_scripts/run_transnext_full.sh
+#     bash $TGCNET/diffusion/training_scripts/run_transnext_full.sh
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
-IRTCN="${IRTCN:-$ROOT}"
+TGCNET="${TGCNET:-$ROOT}"; IRTCN="${IRTCN:-$TGCNET}"
 # shellcheck disable=SC1091
-if [ -f "$IRTCN/env.sh" ]; then
+if [ -f "$TGCNET/env.sh" ]; then
   # shellcheck source=/dev/null
-  source "$IRTCN/env.sh"
+  source "$TGCNET/env.sh"
 fi
 
 PYTHON="${PYTHON:-python}"
-DATA_DIR="${DATA_DIR:-$IRTCN/data/TB_Chest_Radiography_Database}"
+DATA_DIR="${DATA_DIR:-$TGCNET/data/TB_Chest_Radiography_Database}"
 SEED="${SEED:-4444}"
 PREPROCESS="${PREPROCESS:-grayscaled}"
 STAGE="${STAGE:-all}"   # all | backbone | mapping | diffusion | integrate | test
@@ -26,7 +26,7 @@ DEVICE="${DEVICE:-0}"
 TEST_SEED="${TEST_SEED:-42}"
 RESUME="${RESUME:-1}"
 
-echo "===== IRTCN TransNeXt full ====="
+echo "===== TGCNet TransNeXt full ====="
 echo "STAGE=$STAGE IRTCN=$IRTCN RESUME=$RESUME"
 test -x "$PYTHON" || test -f "$PYTHON" || { echo "PYTHON missing: $PYTHON"; exit 1; }
 test -d "$DATA_DIR" || { echo "DATA_DIR missing: $DATA_DIR"; exit 1; }

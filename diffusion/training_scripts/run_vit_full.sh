@@ -1,23 +1,23 @@
 #!/bin/bash
 # ViT full-image pipeline (backbone → mapping → diffusion → integrate)
 # Usage:
-#   source $IRTCN/env.sh
+#   source $TGCNET/env.sh
 #   BACKBONE_DEVICE=0 MAPPING_GPUS="0 1 2 3" DIFFUSION_GPUS="0 1 2 3" \
-#     bash $IRTCN/diffusion/training_scripts/run_vit_full.sh
+#     bash $TGCNET/diffusion/training_scripts/run_vit_full.sh
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
-IRTCN="${IRTCN:-$ROOT}"
+TGCNET="${TGCNET:-$ROOT}"; IRTCN="${IRTCN:-$TGCNET}"
 # shellcheck disable=SC1091
-if [ -f "$IRTCN/env.sh" ]; then
+if [ -f "$TGCNET/env.sh" ]; then
   # 不重复 echo 时可静默；env 脚本本身会打印
   # shellcheck source=/dev/null
-  source "$IRTCN/env.sh"
+  source "$TGCNET/env.sh"
 fi
 
 PYTHON="${PYTHON:-python}"
-DATA_DIR="${DATA_DIR:-$IRTCN/data/TB_Chest_Radiography_Database}"
+DATA_DIR="${DATA_DIR:-$TGCNET/data/TB_Chest_Radiography_Database}"
 SEED="${SEED:-4444}"
 PREPROCESS="${PREPROCESS:-grayscaled}"
 STAGE="${STAGE:-all}"   # all | backbone | mapping | diffusion | integrate | test
@@ -30,7 +30,7 @@ RESUME="${RESUME:-1}"
 DEVICE="${DEVICE:-0}"
 TEST_SEED="${TEST_SEED:-42}"
 
-echo "===== IRTCN ViT full ====="
+echo "===== TGCNet ViT full ====="
 echo "STAGE=$STAGE IRTCN=$IRTCN RESUME=$RESUME DIFFUSION_MLPS=${DIFFUSION_MLPS:-all}"
 test -x "$PYTHON" || test -f "$PYTHON" || { echo "PYTHON missing: $PYTHON"; exit 1; }
 test -d "$DATA_DIR" || { echo "DATA_DIR missing: $DATA_DIR"; exit 1; }
