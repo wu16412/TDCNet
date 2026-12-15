@@ -6,6 +6,12 @@ Yunping Zheng, Xingqi Wu, and Mudar Sarem
 
 **TDCNet** (*Texture-guided Diffusion Conditional Network*) is the minimum runnable code for the method above: a nested diffusion ensemble for tuberculosis (TB) chest X-ray classification with a lung-guided crop, a TransNeXt visual pathway, a NAM-light WLD-144 texture pathway, and a frozen one-sided (upward) fusion rule.
 
+<p align="center">
+  <img src="docs/figures/figure1_framework_final.png" alt="TDCNet method framework" width="920"/>
+</p>
+
+<p align="center"><em>Figure 1. TDCNet framework (paper Fig.&nbsp;1).</em></p>
+
 ## Highlights
 
 | Item | Setting |
@@ -41,6 +47,7 @@ mapping/inspect_layer/   probability conversion + six-route fusion
 diffusion/               CDM train / test, configs, launchers
 NAM-CXR-light/           NAMLab Linux sources (WLD-144 extractor)
 docs/protocol.md         locked hyperparameters
+docs/figures/            paper method figure
 data/                    put ImageFolder splits here (not shipped)
 ```
 
