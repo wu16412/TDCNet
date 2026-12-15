@@ -1,10 +1,10 @@
-# TDCNet
+﻿# TDCNet
 
 **Paper:** *TDCNet: Texture-Guided Diffusion Classification of Tuberculosis in Chest Radiographs With Lung-Guided Inputs*  
 Yunping Zheng, Xingqi Wu, and Mudar Sarem  
 *(manuscript targeting IEEE Transactions on Medical Imaging)*
 
-**TDCNet** (*Texture-Guided Conditional Network*) is the minimum runnable code for the method above: a nested diffusion ensemble for tuberculosis (TB) chest X-ray classification with a lung-guided crop, a TransNeXt visual pathway, a NAM-light WLD-144 texture pathway, and a frozen one-sided (upward) fusion rule.
+**TDCNet** (*Texture-guided Diffusion Conditional Network*) is the minimum runnable code for the method above: a nested diffusion ensemble for tuberculosis (TB) chest X-ray classification with a lung-guided crop, a TransNeXt visual pathway, a NAM-light WLD-144 texture pathway, and a frozen one-sided (upward) fusion rule.
 
 <p align="center">
   <img src="docs/figures/overview.svg" alt="TDCNet pipeline overview" width="920"/>
