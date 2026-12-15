@@ -6,12 +6,6 @@ Yunping Zheng, Xingqi Wu, and Mudar Sarem
 
 **TDCNet** (*Texture-guided Diffusion Conditional Network*) is the minimum runnable code for the method above: a nested diffusion ensemble for tuberculosis (TB) chest X-ray classification with a lung-guided crop, a TransNeXt visual pathway, a NAM-light WLD-144 texture pathway, and a frozen one-sided (upward) fusion rule.
 
-<p align="center">
-  <img src="docs/figures/overview.svg" alt="TDCNet pipeline overview" width="920"/>
-</p>
-
-<p align="center"><em>Figure 1. TDCNet overview: lung-guided crop → five visual CDMs + one texture CDM → upward-conflict fusion.</em></p>
-
 ## Highlights
 
 | Item | Setting |
@@ -30,21 +24,6 @@ Yunping Zheng, Xingqi Wu, and Mudar Sarem
 
 > Numbers follow the frozen texture-anchored protocol in the manuscript. Equal-vote six-route aggregation is retained only as a contrast tool in this repo.
 
-## Method sketch
-
-```mermaid
-flowchart LR
-  CXR[CXR] --> Crop[Lung-guided crop]
-  Crop --> TN[TransNeXt + Mapping]
-  Crop --> WLD[NAM-light WLD-144]
-  TN --> V[CDM vis0–vis4]
-  WLD --> TexClf[TextureClassifier]
-  TexClf --> T[Texture CDM]
-  V --> Fuse[Upward-conflict fusion]
-  T --> Fuse
-  Fuse --> Y[Prediction]
-```
-
 This repository contains **only the main training / testing / fusion pipeline**. Probe, control, evidence-chain, and five-fold CV orchestration are not included.
 
 ## What this repo trains
@@ -62,7 +41,6 @@ mapping/inspect_layer/   probability conversion + six-route fusion
 diffusion/               CDM train / test, configs, launchers
 NAM-CXR-light/           NAMLab Linux sources (WLD-144 extractor)
 docs/protocol.md         locked hyperparameters
-docs/figures/            overview figure for this README
 data/                    put ImageFolder splits here (not shipped)
 ```
 
